@@ -18,8 +18,8 @@
   },
   "depends": {
     "fabricloader": ">=0.15.11",
-    "minecraft": ">=1.21",
-    "placeholder-api": ">=2.4.0-pre.2+1.21",
+    "minecraft": ">=26.4",
+    "placeholder-api": ">=3.3.0",
     "luckperms": "*"
   }
 }

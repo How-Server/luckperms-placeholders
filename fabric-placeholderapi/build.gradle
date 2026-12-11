@@ -1,11 +1,9 @@
-import net.fabricmc.loom.task.RemapJarTask
-
 plugins {
-    id 'fabric-loom' version '1.13-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = 25
 }
 
 repositories {
@@ -24,9 +22,8 @@ configurations {
 
 dependencies {
     // https://modmuss50.me/fabric.html
-    minecraft 'com.mojang:minecraft:1.21.11'
-    mappings loom.officialMojangMappings()
-    modImplementation 'net.fabricmc:fabric-loader:0.18.2'
+    minecraft 'com.mojang:minecraft:26.4'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
 
     Set<String> apiModules = [
             "fabric-api-base",
@@ -35,12 +32,12 @@ dependencies {
 
     // Add each module as a dependency
     apiModules.forEach {
-        modImplementation(fabricApi.module(it, '0.139.4+1.21.11'))
+        implementation(fabricApi.module(it, '0.169.2+26.4'))
     }
 
-    include(modImplementation('me.lucko:fabric-permissions-api:0.6.1'))
+    include(implementation('me.lucko:fabric-permissions-api:0.7.2'))
 
-    modImplementation('eu.pb4:placeholder-api:2.8.1+1.21.10')
+    implementation('eu.pb4:placeholder-api:3.3.0+26.4')
 
     shade project(':common')
 }
@@ -58,11 +55,9 @@ shadowJar {
     configurations = [project.configurations.shade]
 }
 
-task remappedShadowJar(type: RemapJarTask) {
-    dependsOn tasks.shadowJar
-    input = tasks.shadowJar.archiveFile
-    addNestedDependencies = true
+// 26.x is unobfuscated, so no remapping: bundle :common into the normal jar (which also nests include() deps)
+jar {
+    dependsOn ':common:jar'
+    from project(':common').sourceSets.main.output
     archiveFileName = "LuckPerms-Fabric-Placeholders.jar"
 }
-
-tasks.assemble.dependsOn tasks.remappedShadowJar

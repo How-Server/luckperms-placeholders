@@ -28,9 +28,7 @@ package me.lucko.luckperms.placeholders;
 import eu.pb4.placeholders.api.ParserContext;
 import eu.pb4.placeholders.api.PlaceholderResult;
 import eu.pb4.placeholders.api.Placeholders;
-import eu.pb4.placeholders.api.TextParserUtils;
-import eu.pb4.placeholders.api.node.TextNode;
-import eu.pb4.placeholders.api.parsers.LegacyFormattingParser;
+import eu.pb4.placeholders.api.parsers.NodeParser;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.luckperms.api.LuckPerms;
@@ -59,12 +57,12 @@ public class LuckPermsFabricPlaceholders implements ModInitializer, PlaceholderP
         placeholders.forEach((s, placeholder) -> {
             // Trim the unneeded _ off the end of dynamic placeholders
             String trimmed = s.replaceAll("_$", "");
-            Placeholders.register(Identifier.fromNamespaceAndPath("luckperms", trimmed), (ctx, arg) -> {
-                if (!ctx.hasPlayer()) {
+            Placeholders.registerServer(Identifier.fromNamespaceAndPath("luckperms", trimmed), (ctx, arg) -> {
+                if (!ctx.hasServerPlayer()) {
                     return PlaceholderResult.invalid("No player!");
                 }
 
-                ServerPlayer player = ctx.player();
+                ServerPlayer player = ctx.serverPlayer();
                 User user = luckPerms.getUserManager().getUser(player.getUUID());
                 if (user == null) {
                     return PlaceholderResult.invalid("No user!");
@@ -96,7 +94,9 @@ public class LuckPermsFabricPlaceholders implements ModInitializer, PlaceholderP
         });
     }
 
+    private static final NodeParser TEXT_PARSER = NodeParser.builder().simplifiedTextFormat().legacyAll().build();
+
     private Component parseText(String input) {
-        return TextNode.asSingle(LegacyFormattingParser.ALL.parseNodes(TextParserUtils.formatNodes(input))).toText(ParserContext.of(), true);
+        return TEXT_PARSER.parseNode(input).toComponent(ParserContext.of(), true);
     }
 }
